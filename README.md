@@ -1,8 +1,10 @@
 # Telecom Churn Prediction
 
-Predicts which telecom customers are about to leave, and compares five tree-based models with stacked versions of them. The data is the public Telco Customer Churn dataset (7,043 customers, 26.5% churned).
+Predicts which telecom customers are about to leave, and compares five tree-based models with stacked versions of them. The data is the public IBM Telco customer churn dataset (7,043 customers, 26.5% churned).
 
-This was a team project at Universitas Bunda Mulia (2024) by Brilliant Hendrylie, Hans Christian Wijaya, Nikita Amelia Valencia, Edelin Stephanie, and Weslie Austin. The team described it in the paper *Telecom Churn Prediction Using Tree-Based Algorithms: A Comparative Analysis*.
+**Published paper:** F. J. Kaunang, B. Hendrylie, H. C. Wijaya, N. A. Valencia, E. Stephanie, W. Austin, Ranny, and B. Hakim, "Telecom churn prediction using tree-based algorithms: a comparative analysis," *International Journal of Advances in Applied Sciences*, vol. 15, no. 4, pp. 1621-1630, 2026. [doi.org/10.11591/ijaas.v15.i4.pp1621-1630](https://doi.org/10.11591/ijaas.v15.i4.pp1621-1630)
+
+This repository holds a notebook from that team project at Universitas Bunda Mulia.
 
 ## Architecture
 
@@ -20,19 +22,21 @@ flowchart LR
 
 ## Results
 
-The paper reports a ROC-AUC of about 0.93 for XGBoost and LightGBM, and 0.94 for the larger stacks.
+As reported in the paper:
 
-Those scores are optimistic. The notebook applies SMOTE before the train/test split, so the test set is balanced and contains synthetic customers built from training rows. Applying SMOTE to the training data only gives a more realistic picture:
+| Model | Accuracy | AUC | Recall | F1 |
+|---|---|---|---|---|
+| **XGBoost** | 85% | **85.46%** | 87% | 86% |
+| CatBoost | 85% | 85.41% | 85% | 85% |
+| Stack of AdaBoost, XGBoost, and LightGBM | 85% | 85.26% | 84% | 85% |
+| LightGBM | 85% | 85.22% | 86% | 85% |
+| Stack of XGBoost and LightGBM | 85% | 85.02% | 84% | 85% |
+| AdaBoost | 84% | 84.02% | 85% | 84% |
+| Random Forest | 79% | 79.30% | 85% | 80% |
 
-| ROC-AUC on the test set | SMOTE before the split (notebook) | SMOTE on training data only |
-|---|---|---|
-| XGBoost | 0.930 | 0.864 |
-| LightGBM | 0.931 | 0.864 |
-| CatBoost | 0.938 | 0.858 |
-| Stack of XGBoost and LightGBM | 0.930 | 0.862 |
-| Stack of four models | 0.939 | 0.862 |
+Tenure, monthly charges, and contract type are the strongest predictors of churn.
 
-Both columns come from a later re-run on the full dataset, using one 80/20 split. On realistic data, stacking does not beat a single boosted model.
+**If you reuse this notebook:** it applies SMOTE before the train/test split, so its test set contains synthetic customers. The ROC-AUC from predicted probabilities then looks as high as 0.93. In a re-run with SMOTE on the training data only, it is 0.86 for XGBoost, LightGBM, and the stack of both.
 
 ## Run
 
@@ -41,6 +45,6 @@ pip install -r requirements.txt
 jupyter lab churn_prediction.ipynb
 ```
 
-Download the Telco Customer Churn dataset from Kaggle and save it next to the notebook as `Churn.csv`. The full run is slow because every model is cross-validated 30 times. On macOS, XGBoost and LightGBM also need `brew install libomp`.
+Download the IBM Telco customer churn dataset from Kaggle and save it next to the notebook as `Churn.csv`. The full run is slow because every model is cross-validated 30 times. On macOS, XGBoost and LightGBM also need `brew install libomp`.
 
-The notebook text is in Indonesian, and its outputs are cleared. The paper also uses four extra features (tenure in years, charges ratio, and two level groups) that are not in this version of the notebook.
+The notebook text is in Indonesian, and its outputs are cleared. The paper also uses extra engineered features that are not in this version of the notebook, so the scores will differ slightly.
